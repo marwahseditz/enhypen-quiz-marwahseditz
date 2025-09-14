@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pastel ENHYPEN Quiz 🌸</title>
+  <style>
+    :root{
+      --bg1: #fef3f8;
+      --bg2: #f3f8ff;
+      --card: #fff;
+      --accent: #f7c5f6;
+      --accent-2: #cde7ff;
+      --muted: #8b8b9b;
+      --good: #5dd39e;
+      --bad: #ff7b9c;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    html,body{height:100%;margin:0}
+    body{
+      display:flex;align-items:center;justify-content:center;
+      background: radial-gradient(circle at 10% 10%,var(--bg1),transparent 20%), radial-gradient(circle at 90% 90%,var(--bg2),transparent 25%), linear-gradient(135deg,#fff 0%, #fff 100%);
+      padding:24px;
+    }
+    .game{
+      width:min(760px,96vw);
+      background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.85));
+      border-radius:18px;box-shadow:0 10px 30px rgba(23,14,38,0.08);
+      padding:28px; position:relative; overflow:hidden;
+    }
+    .header{display:flex;gap:12px;align-items:center}
+    .logo{
+      width:64px;height:64px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-weight:700;color:#4a2a4a;font-size:22px;box-shadow:inset 0 -6px 20px rgba(255,255,255,0.25)
+    }
+    h1{margin:0;font-size:20px}
+    p.lead{margin:4px 0 18px;color:var(--muted)}
+    .card{background:var(--card);border-radius:14px;padding:18px;box-shadow:0 6px 18px rgba(20,10,30,0.04)}
+    .question{font-size:18px;margin-bottom:12px}
+    .choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .choice{padding:12px;border-radius:10px;border:2px solid rgba(0,0,0,0.03);cursor:pointer;transition:transform .12s ease, box-shadow .12s ease;user-select:none;background:linear-gradient(180deg, rgba(250,250,255,1), rgba(248,247,255,1));}
+    .choice:hover{transform:translateY(-4px);box-shadow:0 8px 20px rgba(50,30,60,0.06)}
+    .choice.correct{border-color:var(--good);box-shadow:0 8px 28px rgba(93,211,158,0.1)}
+    .choice.wrong{border-color:var(--bad);opacity:0.9}
+    .meta{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+    .score-pill{background:linear-gradient(90deg,var(--accent),var(--accent-2));padding:6px 10px;border-radius:999px;font-weight:600}
+    .progress{height:10px;background:#f2f2f6;border-radius:999px;overflow:hidden;width:200px}
+    .progress > i{display:block;height:100%;background:linear-gradient(90deg,#ffd3eb,#cfe9ff);width:0%}
+    .center{display:flex;justify-content:center;margin-top:16px}
+    .btn{background:#222;color:#fff;padding:10px 14px;border-radius:10px;border:none;cursor:pointer}
+    .small{font-size:13px;color:var(--muted)}
+    .final{display:none;align-items:center;flex-direction:column;gap:12px}
+    .final.show{display:flex}
+    .bigscore{font-size:48px;font-weight:800}
+    .subtitle{color:var(--muted)}
+    .confetti{position:absolute;inset:0;pointer-events:none}
+    footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+    .funline{font-weight:700;color:var(--bad)}
+    @media (max-width:560px){.choices{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="game" id="game">
+    <canvas class="confetti" id="confetti"></canvas>
+    <div class="header">
+      <div class="logo">EN</div>
+      <div>
+        <h1>Pastel ENHYPEN Quiz 🌸</h1>
+        <p class="lead">Test your ENHYPEN knowledge! Cute, pastel vibes only. 7 random questions — score for glory (or giggles).</p>
+      </div>
+    </div>
+
+    <div class="card" id="card">
+      <div id="roundArea">
+        <div class="question" id="question">Question text</div>
+        <div class="choices" id="choices"></div>
+        <div class="meta">
+          <div class="score-pill">Score: <span id="score">0</span></div>
+          <div style="display:flex;align-items:center;gap:10px"><div class="small">Progress</div><div class="progress"><i id="progressBar"></i></div></div>
+        </div>
+        <div class="center">
+          <button class="btn" id="nextBtn" style="display:none">Next ➜</button>
+        </div>
+      </div>
+
+      <div class="final" id="final">
+        <div class="bigscore" id="finalScore">0 / 70</div>
+        <div class="subtitle" id="finalText">You did it!</div>
+        <div class="funline" id="funline"></div>
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button class="btn" id="retry">Play again</button>
+          <button class="btn" id="share">Share score</button>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <div class="small">Made with pastel energy 💖</div>
+      <div class="small">Trivia: ENHYPEN</div>
+    </footer>
+  </div>
+
+  <script>
+    // --- Questions about ENHYPEN (fun, safe, kid-friendly) ---
+    const QUESTIONS = [
+      {q: "Which entertainment company formed ENHYPEN?", opts: ["BigHit/Belift Lab","SM Entertainment","JYP Entertainment","YG Entertainment"], a:0},
+      {q: "Which member is the leader of ENHYPEN?", opts:["Ni-ki","Sunoo","Jungwon","Heeseung"], a:2},
+      {q: "What was ENHYPEN's debut year?", opts:["2019","2020","2021","2022"], a:2},
+      {q: "Which ENHYPEN song includes the lyric 'I want you to know me' (English paraphrase)?", opts:["Drunk-Dazed","Given-Taken","Tamed-Dashed","Blessed-Cursed"], a:1},
+      {q: "Which member is known for impressive dance skills and is youngest (maknae)?", opts:["Sunghoon","Ni-ki","Jake","Sunoo"], a:1},
+      {q: "What show created ENHYPEN?", opts:["I-LAND","Street Woman Fighter","Produce 101","Kingdom"], a:0},
+      {q: "Which member released solo covers and is also a strong vocalist?", opts:["Heeseung","Jungwon","Sunoo","Jake"], a:0},
+      {q: "ENHYPEN's fandom name is?", opts:["CARAT","ENGENE","BLINK","ARMY"], a:1},
+      {q: "Which member is Japanese and joined as a trainee from the audition?", opts:["Ni-ki","Jake","Heeseung","Sunghoon"], a:0},
+      {q: "Which member was a figure skater before joining?", opts:["Sunghoon","Jake","Heeseung","Ni-ki"], a:0}
+    ];
+
+    // Game state
+    let pool = [];
+    let current = 0;
+    let score = 0;
+    const perQ = 10; // points per correct
+    const totalQuestions = 7;
+
+    // DOM
+    const qEl = document.getElementById('question');
+    const choicesEl = document.getElementById('choices');
+    const scoreEl = document.getElementById('score');
+    const progressBar = document.getElementById('progressBar');
+    const nextBtn = document.getElementById('nextBtn');
+    const final = document.getElementById('final');
+    const roundArea = document.getElementById('roundArea');
+    const finalScore = document.getElementById('finalScore');
+    const finalText = document.getElementById('finalText');
+    const funline = document.getElementById('funline');
+    const confettiCanvas = document.getElementById('confetti');
+
+    function shuffle(a){
+      for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+      return a;
+    }
+
+    function start(){
+      pool = shuffle(QUESTIONS.slice()).slice(0,totalQuestions);
+      current = 0; score = 0; scoreEl.textContent = score; progressBar.style.width = '0%';
+      final.classList.remove('show'); roundArea.style.display='block'; nextBtn.style.display='none';
+      renderQuestion();
+    }
+
+    function renderQuestion(){
+      const item = pool[current];
+      qEl.textContent = `Q${current+1}. ${item.q}`;
+      choicesEl.innerHTML = '';
+      item.opts.forEach((opt,i)=>{
+        const b = document.createElement('button');
+        b.className='choice'; b.textContent = opt; b.dataset.index = i;
+        b.addEventListener('click', ()=> selectChoice(b, i === item.a));
+        choicesEl.appendChild(b);
+      });
+      nextBtn.style.display='none';
+      updateProgress();
+    }
+
+    function selectChoice(btn, correct){
+      // Disable all
+      Array.from(choicesEl.children).forEach(ch=>ch.style.pointerEvents='none');
+      if(correct){
+        btn.classList.add('correct');
+        score += perQ; scoreEl.textContent = score;
+      } else {
+        btn.classList.add('wrong');
+        // show which one was correct
+        const item = pool[current];
+        Array.from(choicesEl.children).forEach((ch,idx)=>{ if(idx===item.a) ch.classList.add('correct'); });
+      }
+      nextBtn.style.display='inline-block';
+      // small delay to show effect
+    }
+
+    nextBtn.addEventListener('click', ()=>{
+      current++;
+      if(current >= pool.length) return finish();
+      renderQuestion();
+    });
+
+    function updateProgress(){
+      const pct = Math.round((current / pool.length) * 100);
+      progressBar.style.width = pct + '%';
+    }
+
+    function finish(){
+      roundArea.style.display='none'; final.classList.add('show');
+      finalScore.textContent = `${score} / ${pool.length*perQ}`;
+      // nice final text
+      const pct = Math.round((score / (pool.length*perQ)) * 100);
+      if(pct >= 70){
+        finalText.textContent = `Amazing! You're a true ENGENE — ${pct}%`;
+        funline.textContent = `Even Heeseung would be proud 🫶`;
+        startConfetti();
+      } else if(pct >= 40){
+        finalText.textContent = `Not bad — you scored ${pct}%!`;
+        funline.textContent = `Keep streaming and you'll get there!`;
+      } else {
+        finalText.textContent = `Oof — ${pct}%`;
+        // The funny losing line the user asked for (Heeseung mention)
+        funline.textContent = `Heeseung didn't expect this from you 😅`;
+        stopConfetti();
+      }
+    }
+
+    // --- Simple confetti (vanilla canvas) ---
+    let confettiCtx, confettiPieces = [], confettiAnim;
+    function setupConfetti(){
+      confettiCanvas.width = confettiCanvas.clientWidth = confettiCanvas.offsetWidth;
+      confettiCanvas.height = confettiCanvas.clientHeight = confettiCanvas.offsetHeight;
+      confettiCtx = confettiCanvas.getContext('2d');
+      window.addEventListener('resize', ()=>{
+        confettiCanvas.width = confettiCanvas.clientWidth = confettiCanvas.offsetWidth;
+        confettiCanvas.height = confettiCanvas.clientHeight = confettiCanvas.offsetHeight;
+      });
+    }
+    function startConfetti(){
+      confettiPieces = [];
+      const w = confettiCanvas.width, h = confettiCanvas.height;
+      for(let i=0;i<120;i++){
+        confettiPieces.push({x:Math.random()*w, y:Math.random()*-h, r:Math.random()*6+4, d:Math.random()*40+10, s:Math.random()*2+0.5, rot:Math.random()*360, color: randomPastel()});
+      }
+      cancelAnimationFrame(confettiAnim);
+      (function render(){
+        confettiAnim = requestAnimationFrame(render);
+        confettiCtx.clearRect(0,0,confettiCanvas.width, confettiCanvas.height);
+        confettiPieces.forEach(p=>{
+          p.y += p.s + Math.sin(p.d) * 0.5;
+          p.x += Math.cos(p.d) * 0.6;
+          p.rot += p.s * 2;
+          confettiCtx.save();
+          confettiCtx.translate(p.x,p.y);
+          confettiCtx.rotate(p.rot * Math.PI/180);
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.fillRect(-p.r/2, -p.r/2, p.r, p.r*0.6);
+          confettiCtx.restore();
+          if(p.y > confettiCanvas.height + 30){ p.y = -20; p.x = Math.random()*confettiCanvas.width; }
+        });
+      })();
+    }
+    function stopConfetti(){ cancelAnimationFrame(confettiAnim); if(confettiCtx) confettiCtx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height); }
+    function randomPastel(){
+      const pastels = ["#FFD3EB","#FFE7C7","#FCE7FF","#E3FBD8","#CFE9FF","#F7C5F6","#FFF2F0"]
+      return pastels[Math.floor(Math.random()*pastels.length)];
+    }
+
+    // share (simple)
+    document.getElementById('share').addEventListener('click', ()=>{
+      const txt = `I scored ${score} on the Pastel ENHYPEN Quiz! How many can you get?`;
+      if(navigator.share){ navigator.share({title:'ENHYPEN Quiz', text:txt}); }
+      else{ prompt('Copy your score to share:', txt); }
+    });
+
+    document.getElementById('retry').addEventListener('click', ()=>{ stopConfetti(); start(); });
+
+    // init
+    setupConfetti(); start();
+  </script>
+</body>
+</html>
